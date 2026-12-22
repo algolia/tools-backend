@@ -55,15 +55,15 @@ class AuthController
     public function currentUser(Request $request)
     {
         $token = $request->session()->get('accessToken');
-        $jsonToken = $token->jsonSerialize();
         $userPermissions = new UserPermissions($token);
+        $userInfo = ['user' => ['email' => $userPermissions->getEmail()]];
 
         $ip = $this->getIp($request);
 
         $signature = env('ENGINE_SIGNATURE');
 
         if ($userPermissions->isAlgoliaEmployee() && $signature) {
-            $jsonToken['signature'] = $ip.$signature;
+            $userInfo['signature'] = $ip.$signature;
         }
 
         $imageProxySigningKey = env('IMAGE_PROXY_SIGNING_KEY');
@@ -71,27 +71,22 @@ class AuthController
         $imageProxyBaseUrl = env('IMAGE_PROXY_BASE_URL');
 
         if ($imageProxySigningKey && $imageProxySigningSalt && $imageProxyBaseUrl) {
-            $jsonToken['imageProxy'] = [
+            $userInfo['imageProxy'] = [
                 'signingKey' => $imageProxySigningKey,
                 'signingSalt' => $imageProxySigningSalt,
                 'baseUrl' => $imageProxyBaseUrl,
             ];
         }
 
-        return $jsonToken;
+        return $userInfo;
     }
 
     public function getSignature($appId, Request $request)
     {
-        $ip = $this->getIp($request);
-
-        $base = $appId.$ip;
-        $encrypt = env('ENGINE_SIGNATURE');
-        $toHash = $base.$encrypt;
-        $signature = hash('sha256', $toHash);
+        $secret = env('ENGINE_SIGNATURE');
 
         return [
-            'signature' => $signature
+            'signature' => $secret ? hash('sha256', $appId.$this->getIp($request).$secret) : null,
         ];
     }
 
