@@ -194,6 +194,6 @@ return [
     |
     */
 
-    'same_site' => "NONE",
+    'same_site' => 'lax',
 
 ];

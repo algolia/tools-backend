@@ -14,7 +14,10 @@ return [
 
     'paths' => ['*'],
     'supports_credentials' => true,
-    'allowed_origins' => ['*'],
+    'allowed_origins' => [
+        'https://tools.algolia.com',
+        'https://tools-private.algolia.com',
+    ],
     'allowed_origins_patterns' => [],
     'allowed_headers' => ['*'],
     'allowed_methods' => ['*'],
