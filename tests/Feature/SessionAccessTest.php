@@ -78,6 +78,22 @@ class SessionAccessTest extends TestCase
         $this->loginAs('someone@algolia.com')->get($path)->assertOk();
     }
 
+    public function testSignatureIsComputedPerApp(): void
+    {
+        $_ENV['ENGINE_SIGNATURE'] = 'test-secret';
+
+        try {
+            $userInfo = $this->loginAs('someone@algolia.com')->get('/user/info');
+            $signature = $this->loginAs('someone@algolia.com')->get('/signature/APPID');
+        } finally {
+            unset($_ENV['ENGINE_SIGNATURE']);
+        }
+
+        $userInfo->assertOk()->assertJsonMissingPath('signature');
+        $this->assertStringNotContainsString('test-secret', $userInfo->getContent());
+        $signature->assertOk()->assertExactJson(['signature' => hash('sha256', 'APPID127.0.0.1test-secret')]);
+    }
+
     public function testSignatureIsNullWhenNotConfigured(): void
     {
         $this->loginAs('someone@algolia.com')->get('/signature/APPID')->assertOk()->assertExactJson(['signature' => null]);
