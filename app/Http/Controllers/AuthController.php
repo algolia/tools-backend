@@ -58,14 +58,6 @@ class AuthController
         $userPermissions = new UserPermissions($token);
         $userInfo = ['user' => ['email' => $userPermissions->getEmail()]];
 
-        $ip = $this->getIp($request);
-
-        $signature = env('ENGINE_SIGNATURE');
-
-        if ($userPermissions->isAlgoliaEmployee() && $signature) {
-            $userInfo['signature'] = $ip.$signature;
-        }
-
         $imageProxySigningKey = env('IMAGE_PROXY_SIGNING_KEY');
         $imageProxySigningSalt = env('IMAGE_PROXY_SIGNING_SALT');
         $imageProxyBaseUrl = env('IMAGE_PROXY_BASE_URL');
